@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: build + test (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: make CC=${{ matrix.compiler }} CFLAGS="-O2 -Werror"
+      - name: Test
+        run: make CC=${{ matrix.compiler }} CFLAGS="-O2 -Werror" test
+      - name: Demo + JSON validity
+        run: |
+          make demo
+          ./build/logforge --json --no-live-alerts build/demo.log \
+            | python3 -m json.tool > /dev/null
+
+  sanitizers:
+    name: ASan + UBSan + LeakSanitizer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run tests and demo under sanitizers
+        run: make asan

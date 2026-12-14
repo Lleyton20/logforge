@@ -1,6 +1,8 @@
 CC      ?= gcc
 CFLAGS  ?= -O2
-CFLAGS  += -std=c11 -Wall -Wextra -Wpedantic -Iinclude \
+# override so command-line CFLAGS (e.g. CI's "-O2 -Werror") still gets
+# the flags the build depends on.
+override CFLAGS += -std=c11 -Wall -Wextra -Wpedantic -Iinclude \
            -D_POSIX_C_SOURCE=200809L
 LDFLAGS ?=
 
