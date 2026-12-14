@@ -297,8 +297,9 @@ bool lf_parse_line(const char *line, size_t len, int syslog_year,
         if (!copy_token(u + strlen(" for "), end, out->user,
                         sizeof out->user))
             return false;
-    } else if ((u = find_sub(msg, end, "user=")) != NULL) {
-        const char *q = u + strlen("user=");
+    } else if ((u = find_sub(msg, end, " user=")) != NULL) {
+        /* Leading space avoids matching PAM's "ruser=" field. */
+        const char *q = u + strlen(" user=");
         size_t n = 0;
         while (q < end && *q != ' ' && *q != '\t' && *q != ';') {
             if (n + 1 < sizeof out->user)
